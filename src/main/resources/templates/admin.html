@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MewShop | Quản lý dữ liệu</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+<main class="container admin-page">
+    <div class="page-heading">
+        <div><p class="eyebrow">GRAPHQL API · AJAX · CRUD</p><h1>Quản lý cửa hàng</h1><p class="muted">Thêm, sửa, xóa, tìm kiếm và phân trang dữ liệu Product, Category thông qua GraphQL.</p></div>
+        <a class="button button-quiet" href="/">← Về trang chủ</a>
+    </div>
+    <div class="admin-tabs" role="tablist" aria-label="Bảng dữ liệu">
+        <button class="tab-button active" type="button" data-tab="products" role="tab" aria-selected="true">Sản phẩm</button>
+        <button class="tab-button" type="button" data-tab="categories" role="tab" aria-selected="false">Danh mục</button>
+    </div>
+    <div id="adminMessage" class="notice" role="status" hidden></div>
+
+    <section class="panel admin-panel" id="productsPanel" data-panel="products" role="tabpanel">
+        <div class="page-heading panel-heading"><div><h2>Sản phẩm</h2><p class="muted">Tìm theo tên, lọc theo danh mục, rồi chuyển trang.</p></div><button class="button button-primary" id="createProduct">＋ Thêm sản phẩm</button></div>
+        <div class="toolbar">
+            <input id="productKeyword" type="search" placeholder="Tìm tên sản phẩm..." aria-label="Tìm sản phẩm">
+            <select id="productCategoryFilter" aria-label="Lọc theo danh mục"><option value="">Tất cả danh mục</option></select>
+            <select id="productSize" aria-label="Số dòng"><option value="5">5 dòng</option><option value="10">10 dòng</option><option value="20">20 dòng</option></select>
+            <button class="button button-secondary" id="searchProducts">Tìm kiếm</button>
+            <button class="button button-quiet" id="clearProductSearch">Xóa lọc</button>
+        </div>
+        <div class="table-meta"><span id="productCount">Đang tải...</span><span id="productPage"></span></div>
+        <div class="table-scroll"><table class="data-table"><thead><tr><th>ID</th><th>Ảnh</th><th>Sản phẩm</th><th>Danh mục</th><th>Giá</th><th>Tồn kho</th><th>Thao tác</th></tr></thead><tbody id="productRows"></tbody></table></div>
+        <div id="productPagination" class="pagination"></div>
+    </section>
+
+    <section class="panel admin-panel" id="categoriesPanel" data-panel="categories" role="tabpanel" hidden>
+        <div class="page-heading panel-heading"><div><h2>Danh mục</h2><p class="muted">Mỗi danh mục có thể chứa nhiều sản phẩm.</p></div><button class="button button-primary" id="createCategory">＋ Thêm danh mục</button></div>
+        <div class="toolbar">
+            <input id="categoryKeyword" type="search" placeholder="Tìm tên danh mục..." aria-label="Tìm danh mục">
+            <select id="categorySize" aria-label="Số dòng"><option value="5">5 dòng</option><option value="10">10 dòng</option><option value="20">20 dòng</option></select>
+            <button class="button button-secondary" id="searchCategories">Tìm kiếm</button>
+            <button class="button button-quiet" id="clearCategorySearch">Xóa lọc</button>
+        </div>
+        <div class="table-meta"><span id="categoryCount">Đang tải...</span><span id="categoryPage"></span></div>
+        <div class="table-scroll"><table class="data-table"><thead><tr><th>ID</th><th>Icon</th><th>Tên danh mục</th><th>Mô tả</th><th>Sản phẩm</th><th>Thao tác</th></tr></thead><tbody id="categoryRows"></tbody></table></div>
+        <div id="categoryPagination" class="pagination"></div>
+    </section>
+</main>
+
+<dialog id="productDialog" class="form-dialog">
+    <form id="productForm">
+        <div class="dialog-heading"><div><p class="eyebrow">PRODUCT</p><h2 id="productDialogTitle">Thêm sản phẩm</h2></div><button type="button" class="icon-button" data-close aria-label="Đóng">×</button></div>
+        <input type="hidden" id="productId">
+        <label>Tên sản phẩm<input id="productName" required maxlength="160" placeholder="Tên sản phẩm"></label>
+        <div class="field-grid"><label>Giá (₫)<input id="productPrice" type="number" required min="1" step="1000"></label><label>Tồn kho<input id="productStock" type="number" required min="0" step="1"></label></div>
+        <label>Danh mục<select id="productCategory" required></select></label>
+        <label>Mô tả<textarea id="productDescription" maxlength="1000" rows="3"></textarea></label>
+        <label>Đường dẫn ảnh (không bắt buộc)<input id="productImageUrl" maxlength="500" placeholder="/images/no-image.svg"></label>
+        <div class="dialog-actions"><button type="button" class="button button-quiet" data-close>Hủy</button><button class="button button-primary" type="submit">Lưu sản phẩm</button></div>
+    </form>
+</dialog>
+
+<dialog id="categoryDialog" class="form-dialog">
+    <form id="categoryForm">
+        <div class="dialog-heading"><div><p class="eyebrow">CATEGORY</p><h2 id="categoryDialogTitle">Thêm danh mục</h2></div><button type="button" class="icon-button" data-close aria-label="Đóng">×</button></div>
+        <input type="hidden" id="categoryId">
+        <label>Tên danh mục<input id="categoryName" required maxlength="100" placeholder="Ví dụ: Thức ăn cho chó mèo"></label>
+        <label>Icon (emoji)<input id="categoryIcon" maxlength="80" placeholder="🐾"></label>
+        <label>Mô tả<textarea id="categoryDescription" maxlength="500" rows="3"></textarea></label>
+        <div class="dialog-actions"><button type="button" class="button button-quiet" data-close>Hủy</button><button class="button button-primary" type="submit">Lưu danh mục</button></div>
+    </form>
+</dialog>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script src="/js/graphql-client.js" defer></script>
+<script src="/js/admin.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MewShop | Thế giới thú cưng</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+<main class="container">
+    <section class="hero">
+        <div>
+            <p class="eyebrow">GRAPHQL · AJAX · THYMELEAF</p>
+            <h1>Chăm sóc bé cưng<br><span>bắt đầu từ những điều nhỏ</span></h1>
+            <p class="hero-copy">Khám phá thức ăn, đồ chơi và phụ kiện được chọn cho những người bạn bốn chân.</p>
+            <a class="button button-primary" href="/admin">Mở trang quản lý</a>
+        </div>
+        <div class="hero-paw" aria-hidden="true">🐾</div>
+    </section>
+    <section class="section">
+        <div class="section-heading">
+            <div><p class="eyebrow">GỢI Ý CHO BẠN</p><h2>Sản phẩm tại MewShop</h2></div>
+            <label class="filter-label">Lọc theo danh mục
+                <select id="homeCategory"><option value="">Tất cả sản phẩm</option></select>
+            </label>
+        </div>
+        <div id="homeMessage" class="notice" role="status" hidden></div>
+        <div id="homeProducts" class="product-grid" aria-live="polite"></div>
+        <p class="sort-note">Sản phẩm được sắp xếp theo giá từ thấp đến cao.</p>
+    </section>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<script src="/js/graphql-client.js" defer></script>
+<script src="/js/home.js" defer></script>
+</body>
+</html>

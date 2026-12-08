@@ -1,0 +1,7 @@
+target/
+data/
+uploads/
+*.log
+run-log.txt
+.idea/
+.vscode/

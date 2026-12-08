@@ -1,0 +1,74 @@
+enum SortDirection {
+    ASC
+    DESC
+}
+
+type Category {
+    id: ID!
+    name: String!
+    description: String
+    icon: String
+    productCount: Int!
+}
+
+type Product {
+    id: ID!
+    name: String!
+    description: String
+    price: Float!
+    stock: Int!
+    categoryId: ID!
+    categoryName: String!
+    imageUrl: String
+    createdAt: String!
+}
+
+type CategoryPage {
+    content: [Category!]!
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+}
+
+type ProductPage {
+    content: [Product!]!
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+}
+
+input CategoryInput {
+    name: String!
+    description: String
+    icon: String
+}
+
+input ProductInput {
+    name: String!
+    description: String
+    price: Float!
+    stock: Int!
+    categoryId: ID!
+    imageUrl: String
+}
+
+type Query {
+    categories(keyword: String, page: Int = 0, size: Int = 10): CategoryPage!
+    allCategories: [Category!]!
+    category(id: ID!): Category
+    products(keyword: String, categoryId: ID, page: Int = 0, size: Int = 8,
+             sortBy: String = "name", direction: SortDirection = ASC): ProductPage!
+    homeProducts(categoryId: ID): [Product!]!
+    product(id: ID!): Product
+}
+
+type Mutation {
+    createCategory(input: CategoryInput!): Category!
+    updateCategory(id: ID!, input: CategoryInput!): Category!
+    deleteCategory(id: ID!): Boolean!
+    createProduct(input: ProductInput!): Product!
+    updateProduct(id: ID!, input: ProductInput!): Product!
+    deleteProduct(id: ID!): Boolean!
+}
